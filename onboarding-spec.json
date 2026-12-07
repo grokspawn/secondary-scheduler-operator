@@ -1,0 +1,100 @@
+{
+  "_comment": "ART-25084 step 2 draft (layered archetype assumed). Keys prefixed with _ are stripped by the validator. Every _todo requires ART-ist confirmation before Phase 1.",
+  "spec_version": "1",
+  "paths": {
+    "konflux_release_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/konflux-release-data",
+    "ocp_build_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/ocp-build-data",
+    "openshift_release": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/release",
+    "art_config": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-config",
+    "art_tools": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-tools"
+  },
+  "operator": {
+    "github_org": "openshift",
+    "github_repo": "secondary-scheduler-operator",
+    "openshift_priv_repo": "secondary-scheduler-operator"
+  },
+  "ocp": {
+    "version": "5.1",
+    "group_branch": "openshift-5.1",
+    "_todo": "Repo CI Dockerfiles (Dockerfile.metadata, Dockerfile.rhel7) already build against rhel-9-golang-1.26-openshift-5.1 and ocp/5.1:base-rhel9, which supports this target. RHWA onboarding precedent (2026-12, chai-bot thread C0C0MEM4V8E): new layered products use product-versioned ocp-build-data group branches (<product>-<version>, e.g. rhwa-5.1) created by an ART team member; chai-bot cannot create branches. Confirm whether this spec should target a product-versioned group branch instead of openshift-5.x, or whether an existing Brew-era group applies. New prerequisites surfaced by the same thread: registered ProdSec CPE from prodsec/product-definitions, target arches, and ocp-shipment-data ReleasePlan mappings (phase 7)."
+  },
+  "konflux": {
+    "tenant_name": "art-control-plane-tenant",
+    "_todo_tenant": "Assumes one shared multi-product tenant for all six operators (art-oap-tenant precedent). Confirm tenant layout with the ART-ist. Current self-managed tenant in the repo konflux-config.yaml is crt-nshift-secondary-tenant (source side to retire in step 9). Verified 2026-12-07: kflux-ocp-p01 tenants-config lists per-product art-*-tenant namespaces (art-kueue-tenant, art-coo-tenant, art-osus-tenant, art-oap-tenant, and others) and no art-control-plane-tenant, so expect_new_tenant is correct.",
+    "cluster_short": "kflux-ocp-p01",
+    "cluster_config_fqdn": "kflux-ocp-p01.7ayg.p1",
+    "application_name": "secondary-scheduler-operator",
+    "expect_new_tenant": true,
+    "components": [
+      {
+        "name": "secondary-scheduler-rhel9-operator",
+        "registry_url_stage": "registry.stage.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator",
+        "registry_url_prod": "registry.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
+      }
+    ],
+    "_todo_operand": "The operator deploys custom schedulers built from kubernetes-sigs/scheduler-plugins (spec.schedulerImage); confirm whether any scheduler image ships as an ART component or stays external."
+  },
+  "release_metadata": {
+    "rpa_name_stage": "osso-advisory-stage-1-6",
+    "rpa_name_prod": "osso-advisory-prod-1-6",
+    "product_name": "Secondary Scheduler Operator for Red Hat OpenShift",
+    "product_version": "1.6",
+    "product_id": 1,
+    "business_unit": "hybrid-platforms",
+    "policy": "registry-art-control-plane-prod",
+    "rpa_style": "advisory",
+    "allowed_policies": "^((registry-art-control-plane-(stage|prod))|(registry-ocp-art-base-prod)|(fbc-art-control-plane-(stage|prod)))$",
+    "allowed_registries": "registry\\.(stage\\.)?redhat\\.io/openshift-secondary-scheduler-operator/",
+    "product_version_pattern": "1\\.[0-9]+",
+    "allowed_pipelines": "pipelines/managed/(rh-advisories/rh-advisories.yaml|rh-push-to-registry-redhat-io/rh-push-to-registry-redhat-io.yaml|fbc-release/fbc-release.yaml)",
+    "allowed_service_accounts": "(release-registry-((staging)|(prod))|release-index-image-((staging)|(prod)))",
+    "_todo": "product_id 1 is a placeholder; replace with the Pyxis product ID. Current CSV in the repo is secondaryscheduleroperator.v1.6.1; konflux-config.yaml release history runs 1.1.6 (4.13) through 1.4.3 (4.19) and later. The product name follows the Red Hat advisory naming (OSSO)."
+  },
+  "image": {
+    "name": "openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator",
+    "git_url": "git@github.com:openshift-priv/secondary-scheduler-operator.git",
+    "git_web_url": "https://github.com/openshift/secondary-scheduler-operator",
+    "branch_target": "release-{MAJOR}.{MINOR}",
+    "dockerfile": "Dockerfile.art",
+    "builders": [
+      "rhel-9-golang-1.26"
+    ],
+    "base_image": "base-rhel9",
+    "distgit_component": "secondary-scheduler-operator-container",
+    "distgit_bundle_component": "secondary-scheduler-operator-bundle-container",
+    "distgit_branch": "rhaos-{MAJOR}.{MINOR}-rhel-9",
+    "delivery_repo_name": "secondary-scheduler-rhel9-operator",
+    "bundle_delivery_repo_name": "openshift-secondary-scheduler-operator/secondary-scheduler-operator-bundle",
+    "delivery_repo_names": [
+      "openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
+    ],
+    "name_in_bundle": "secondary-scheduler-rhel9-operator",
+    "owners": [
+      "maszulik@redhat.com",
+      "chwan@redhat.com",
+      "jchaloup@redhat.com"
+    ],
+    "for_payload": false,
+    "is_olm_operator": true,
+    "bundle_dir": "stable/",
+    "manifests_dir": "manifests/",
+    "_todo": "Pyxis-confirmed 2026-12-07 (openshift-secondary-scheduler-operator.yaml): bundle secondary-scheduler-operator-bundle and owners from the Image Owner contacts. Pyxis lists two rhel9 Operator Controller repos: secondary-scheduler-operator-rhel9 and secondary-scheduler-rhel9-operator; the spec uses the -rhel9-operator pattern to match the already-migrated operators (jobset, lws, kube-descheduler). Confirm the intended image with Pyxis. The rhel8 controller is deprecated. Dockerfile.art replaces Dockerfile.rhel7 in step 4."
+  },
+  "product": {
+    "art_tools_product_key": "ocp",
+    "known_in_art_tools": true,
+    "_todo": "Verified 2026-12-07: art-tools/artcommon/artcommonlib/constants.py (160 lines) has no PRODUCT_NAMESPACE_MAP or PRODUCT_KUBECONFIG_MAP, only KONFLUX_DEFAULT_NAMESPACE = ocp-art-tenant. Ask ART where product keys are verified in current art-tools before relying on this flag."
+  },
+  "tenant_bootstrap": {
+    "quota_size": "2.medium",
+    "cost_center": "667",
+    "admins": [
+      "jkeister"
+    ],
+    "codeowners": [
+      "jkeister"
+    ],
+    "contributors": [],
+    "maintainers": []
+  }
+}
