@@ -1,14 +1,15 @@
 {
-  "_comment": "ART-25084 step 2 draft, v2 (2026-12-08). Restructured against chai-bot's get_spec_example v2 template (thread message 1796744248). Underscore-prefixed keys are stripped by the validator. Local for review; not pushed. Every _todo requires ART-ist confirmation.",
+  "_comment": "ART-25084 step 2 draft, v2 (2026-12-08). Reconciled against the clean v2 example (onboarding-spec.v2.example.json from chai-bot). Underscore-prefixed keys are stripped by the validator. paths are placeholders by design: they are set by the executing environment, not recorded in this spec. Local for review; not pushed.",
   "spec_version": "2",
   "paths": {
-    "konflux_release_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/konflux-release-data",
-    "ocp_build_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/ocp-build-data",
-    "openshift_release": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/release",
-    "art_tools": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-tools",
-    "gitlab_art_config": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/art-config",
-    "ocp_shipment_data": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/ocp-shipment-data",
-    "aos_cd_jobs": "/home/jkeister/devel/agent-playground/art-25084-onboarding-specs/aos-cd-jobs"
+    "aos_cd_jobs": "/absolute/path/to/aos-cd-jobs",
+    "art_tools": "/absolute/path/to/art-tools",
+    "gitlab_art_config": "/absolute/path/to/gitlab-art-config",
+    "konflux_release_data": "/absolute/path/to/konflux-release-data",
+    "ocp_build_data": "/absolute/path/to/ocp-build-data",
+    "ocp_shipment_data": "/absolute/path/to/ocp-shipment-data",
+    "openshift_release": "/absolute/path/to/release",
+    "_todo": "Placeholders by design. Checkout locations belong to the executing environment (chai-bot or the ART-ist machine), not to this spec; set them at run time. The clones used for drafting live in the art-25084-onboarding-specs working directory."
   },
   "operator": {
     "github_org": "openshift",
@@ -24,7 +25,7 @@
     "_todo_tenant": "Per-product tenant per the recorded intent (JobSet and LWS share art-lws-jobset-tenant); no such tenants exist on kflux-ocp-p01 yet. ART-ist sign-off pending; the SHIPSTRAT-1 hold stands.",
     "cluster_short": "kflux-ocp-p01",
     "cluster_config_fqdn": "kflux-ocp-p01.7ayg.p1",
-    "application_name": "secondary-scheduler-operator",
+    "application_name": "osso-5-1",
     "expect_new_tenant": true,
     "components": [
       {
@@ -33,7 +34,8 @@
         "registry_url_prod": "registry.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
       }
     ],
-    "_todo_operand": "The operator deploys custom schedulers built from kubernetes-sigs/scheduler-plugins (spec.schedulerImage); confirm whether any scheduler image ships as an ART component or stays external."
+    "_todo_operand": "The operator deploys custom schedulers built from kubernetes-sigs/scheduler-plugins (spec.schedulerImage); confirm whether any scheduler image ships as an ART component or stays external.",
+    "_todo_app": "Application name follows the example's <app>-<ocp-version> pattern; confirm against ART convention."
   },
   "release_metadata": {
     "product_name": "Secondary Scheduler Operator for Red Hat OpenShift",
@@ -42,7 +44,7 @@
     "business_unit": "hybrid-platforms",
     "team_workspace": "art-osso-tenant",
     "constraint_name": "art-osso",
-    "allowed_registries": "registry\\.(stage\\.)?redhat\\.io/openshift-secondary-scheduler-operator/",
+    "allowed_registries": "^registry\\.(redhat|stage\\.redhat)\\.io/(openshift-secondary-scheduler-operator/.+|openshift/art-images-base)$",
     "product_version_pattern": "1\\.[0-9]+",
     "release_paths": [
       {
@@ -55,8 +57,7 @@
         "components": [
           {
             "name": "secondary-scheduler-rhel9-operator",
-            "registry_url_stage": "registry.stage.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator",
-            "registry_url_prod": "registry.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
+            "registry_url": "registry.stage.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
           }
         ],
         "pipeline_revision": "production",
@@ -76,8 +77,7 @@
         "components": [
           {
             "name": "secondary-scheduler-rhel9-operator",
-            "registry_url_stage": "registry.stage.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator",
-            "registry_url_prod": "registry.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
+            "registry_url": "registry.redhat.io/openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator"
           }
         ],
         "pipeline_revision": "production",
@@ -92,56 +92,56 @@
         "rpa_style": "fbc",
         "environment": "stage",
         "application_name": "fbc-osso-1-6",
-        "policy": "fbc-art-osso-stage",
-        "release_plan_name": "osso-stage-fbc-1-6",
+        "policy": "fbc-stage",
+        "release_plan_name": "osso-stage-1-6-fbc",
         "allowed_packages": [
           "secondaryscheduleroperator"
         ],
-        "fbc_timeout_seconds": 3600,
+        "fbc_build_timeout_seconds": 3000,
+        "fbc_request_timeout_seconds": 3000,
         "pipeline_revision": "production",
         "pipeline_timeout": "4h0m0s",
-        "block_releases": false,
-        "rhel_target": "el9",
-        "cpe_name": "secondary_scheduler",
-        "stream_name": "osso"
+        "block_releases": false
       },
       {
         "rpa_name": "osso-fbc-prod-1-6",
         "rpa_style": "fbc",
         "environment": "prod",
         "application_name": "fbc-osso-1-6",
-        "policy": "fbc-art-osso-prod",
-        "release_plan_name": "osso-prod-fbc-1-6",
+        "policy": "fbc-standard",
+        "release_plan_name": "osso-prod-1-6-fbc",
         "allowed_packages": [
           "secondaryscheduleroperator"
         ],
-        "fbc_timeout_seconds": 3600,
+        "fbc_build_timeout_seconds": 3000,
+        "fbc_request_timeout_seconds": 3000,
         "pipeline_revision": "production",
         "pipeline_timeout": "4h0m0s",
-        "block_releases": false,
-        "rhel_target": "el9",
-        "cpe_name": "secondary_scheduler",
-        "stream_name": "osso"
+        "block_releases": false
       },
       {
         "rpa_name": "osso-base-images-silent-prod-rhel9",
         "rpa_style": "push_to_registry",
         "environment": "prod",
-        "application_name": "osso-1-6",
+        "application_name": "osso-images-base",
         "policy": "registry-ocp-art-base-prod",
-        "release_plan_name": "osso-base-images-silent-prod-rhel9",
-        "component_tags": [
-          "latest"
+        "release_plan_name": "osso-images-base-silent",
+        "components": [
+          {
+            "component_tags": [
+              "osso-1-6-base-rhel9"
+            ],
+            "name": "osso-1-6-base-rhel9",
+            "registry_url": "registry.redhat.io/openshift/art-images-base"
+          }
         ],
         "pipeline_revision": "production",
-        "pipeline_timeout": "4h0m0s",
+        "pipeline_timeout": "5h0m0s",
         "block_releases": false,
-        "rhel_target": "el9",
-        "cpe_name": "secondary_scheduler",
-        "stream_name": "osso"
+        "rhel_target": "el9"
       }
     ],
-    "_todo": "v2 shape per the bot's template. product_id is a placeholder (real Pyxis ID owed). Provisional values needing the template's clean .json or ART confirmation: cpe_name, stream_name, fbc_timeout_seconds (field name reconstructed from mangled Slack output), component_tags, the allowed_registries art-images-base alternation the template showed, and the FBC application_name (fbc-<product>-<version> per ART convention)."
+    "_todo": "v2 shape per the clean example. Still owed: product_id (Pyxis), and cpe_name plus stream_name for the operators without repo CPE labels (cli-manager, RODOO, KDO, OSSO); jobset and lws values come from their Dockerfile CPE labels."
   },
   "image": {
     "name": "openshift-secondary-scheduler-operator/secondary-scheduler-rhel9-operator",
@@ -176,7 +176,7 @@
   "product": {
     "art_tools_product_key": "osso",
     "known_in_art_tools": false,
-    "_todo": "Flipped to false per chai-bot: none of the six have PRODUCT_CATALOG entries (artcommon/artcommonlib/product_catalog.py); new entries trigger Phase 2.5."
+    "_todo": "known_in_art_tools false per chai-bot: no PRODUCT_CATALOG entries exist (artcommon/artcommonlib/product_catalog.py); new entries trigger Phase 2.5. The key follows the example's hyphen-stripped form; ART assigns the real key."
   },
   "tenant_bootstrap": {
     "quota_size": "2.medium",
@@ -238,6 +238,6 @@
   "pipeline_wiring": {
     "namespace_for_constants": "art-osso-tenant",
     "jenkins_kubeconfig_env_suffix": "OSSO",
-    "_todo": "Required in v2 when known_in_art_tools is false; suffix follows the <PRODUCT>_KONFLUX_SA_KUBECONFIG pattern; confirm the exact value with ART."
+    "_todo": "Required when known_in_art_tools is false; suffix follows the <PRODUCT>_KONFLUX_SA_KUBECONFIG pattern from the example; confirm with ART."
   }
 }
